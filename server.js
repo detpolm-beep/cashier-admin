@@ -1,12 +1,155 @@
-// Simple Express server for Railway
+// Express server with PostgreSQL
 const express = require('express');
 const path = require('path');
+const { Pool } = require('pg');
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-// Serve static files
+// PostgreSQL connection
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+});
+
+// Initialize database tables
+async function initDB() {
+  try {
+    console.log('🔄 Initializing database...');
+    
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS teachers (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100),
+        email VARCHAR(100) UNIQUE,
+        password_hash VARCHAR(255),
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+    
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS students (
+        id SERIAL PRIMARY KEY,
+        teacher_id INTEGER REFERENCES teachers(id),
+        name VARCHAR(100),
+        coins INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+    
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS transactions (
+        id SERIAL PRIMARY KEY,
+        student_id INTEGER REFERENCES students(id),
+        amount INTEGER,
+        type VARCHAR(20),
+        description VARCHAR(200),
+        created_at TIMESTAMP DEFAULT NOW()
+      )
+    `);
+    
+    console.log('✅ Database initialized');
+  } catch (err) {
+    console.error('❌ Database init error:', err);
+  }
+}
+
+initDB();
+
+// Middleware
+app.use(express.json());
 app.use(express.static(__dirname));
+
+// API Routes
+
+// Teacher login
+app.post('/api/teacher/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const result = await pool.query('SELECT * FROM teachers WHERE email = $1', [email]);
+    
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    
+    // Simple password check (in production use bcrypt)
+    if (result.rows[0].password_hash !== password) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    
+    res.json({ success: true, teacher: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Teacher register
+app.post('/api/teacher/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    const result = await pool.query(
+      'INSERT INTO teachers (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email',
+      [name, email, password]
+    );
+    res.json({ success: true, teacher: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Add student
+app.post('/api/students', async (req, res) => {
+  try {
+    const { teacher_id, name } = req.body;
+    const result = await pool.query(
+      'INSERT INTO students (teacher_id, name) VALUES ($1, $2) RETURNING *',
+      [teacher_id, name]
+    );
+    res.json({ success: true, student: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get students by teacher
+app.get('/api/students/:teacher_id', async (req, res) => {
+  try {
+    const { teacher_id } = req.params;
+    const result = await pool.query('SELECT * FROM students WHERE teacher_id = $1', [teacher_id]);
+    res.json({ students: result.rows });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Add coin transaction
+app.post('/api/transactions', async (req, res) => {
+  try {
+    const { student_id, amount, type, description } = req.body;
+    const result = await pool.query(
+      'INSERT INTO transactions (student_id, amount, type, description) VALUES ($1, $2, $3, $4) RETURNING *',
+      [student_id, amount, type, description]
+    );
+    
+    // Update student coins
+    await pool.query('UPDATE students SET coins = coins + $1 WHERE id = $2', [amount, student_id]);
+    
+    res.json({ success: true, transaction: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get student coins history
+app.get('/api/transactions/:student_id', async (req, res) => {
+  try {
+    const { student_id } = req.params;
+    const result = await pool.query('SELECT * FROM transactions WHERE student_id = $1 ORDER BY created_at DESC', [student_id]);
+    res.json({ transactions: result.rows });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // Main route
 app.get('/', (req, res) => {
