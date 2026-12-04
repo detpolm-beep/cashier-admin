@@ -1,0 +1,19 @@
+🚨 DIQQAT! 🚨
+
+Muammo: cashier.html faylida JavaScript import xatosi bor.
+
+YECHIM:
+
+1. Eski cashier.html ni backup qiling
+2. Firebase'siz eski versiyaga qaytaring
+3. Yoki men yangi to'liq fayl yarataman (1 soat kerak)
+
+TEZKOR YECHIM:
+
+localStorage qoldiramiz, Firebase keyin qo'shamiz.
+
+Menga ayting: 
+A) Eski versiyaga qaytaramiz (localStorage, lekin ishlaydi)
+B) Yangi to'liq Firebase versiya (1 soat kerak)
+
+Console'dagi xatoni ko'rsating! (F12 → Console → screenshot)

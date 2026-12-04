@@ -1,0 +1,14 @@
+# Railway'ga yuklanmaydigan fayllar
+node_modules/
+*.md
+.git/
+.gitignore
+cashier-firebase-backup.html
+cashier-firebase.html
+clear-cache.html
+debug.html
+OCHISH_KERAK.txt
+OFFERS_INTEGRATSIYA.html
+OFFERS_QOSHISH.md
+firebase-sync.js
+firebase-db-simple.js

@@ -1,0 +1,117 @@
+<!-- ===== COIN OFFERS TIZIMI - QANDAY QO'SHISH ===== -->
+
+<!-- 1. USTOZ TOPNAV'GA TAB QO'SHISH -->
+<!-- Bu qismni teacher-topnav ichiga qo'shing (O'quvchilar va Darslar yoniga): -->
+
+<button class="tnav-btn" onclick="switchTeacherTab('offers')">
+  <i class="fas fa-gift"></i> Mukofotlar
+</button>
+
+
+<!-- 2. USTOZ PANEL CONTENT -->
+<!-- Bu qismni teacher-screen ichiga qo'shing (students-panel va lessons-panel yoniga): -->
+
+<div id="offers-panel" class="teacher-panel" style="display:none;">
+  <div class="teacher-main-wrap">
+    <div class="students-top-row">
+      <div class="page-title">
+        <i class="fas fa-gift"></i> Coin Mukofotlari
+      </div>
+      <button class="btn-add-student" onclick="createOffer()">
+        <i class="fas fa-plus"></i> Yangi mukofot
+      </button>
+    </div>
+    
+    <div id="offers-list"></div>
+  </div>
+</div>
+
+
+<!-- 3. O'QUVCHI TABS -->
+<!-- Student tabs qismiga qo'shing (History va Lessons yoniga): -->
+
+<button class="s-tab" onclick="switchStudentTab('offers')">
+  <i class="fas fa-gift"></i> Mukofotlar
+</button>
+
+<button class="s-tab" onclick="switchStudentTab('my-purchases')">
+  <i class="fas fa-shopping-bag"></i> Olganlarim
+</button>
+
+
+<!-- 4. O'QUVCHI TAB CONTENT -->
+<!-- student-tab-content ichiga qo'shing: -->
+
+<div id="offers-tab" class="student-tab-content">
+  <div class="container">
+    <div class="section-title">
+      <i class="fas fa-gift"></i> Mavjud mukofotlar
+    </div>
+    <div id="student-offers-content"></div>
+  </div>
+</div>
+
+<div id="my-purchases-tab" class="student-tab-content">
+  <div class="container">
+    <div class="section-title">
+      <i class="fas fa-shopping-bag"></i> Mening olgan mukofotlarim
+    </div>
+    <div id="my-purchases-content"></div>
+  </div>
+</div>
+
+
+<!-- 5. JAVASCRIPT FUNCTION'LAR -->
+<!-- Eski switchTeacherTab va switchStudentTab funksiyalarini yangilang: -->
+
+<script>
+// Teacher tab switch
+function switchTeacherTab(tab) {
+  ['students', 'lessons', 'offers'].forEach(t => {
+    const btn = document.querySelector(`.tnav-btn[onclick*="${t}"]`);
+    const panel = document.getElementById(`${t}-panel`);
+    if (btn) btn.classList.toggle('active', t === tab);
+    if (panel) panel.style.display = t === tab ? 'block' : 'none';
+  });
+  
+  if (tab === 'offers') {
+    renderOffersList();
+  }
+}
+
+// Student tab switch
+function switchStudentTab(tab) {
+  ['history', 'lessons', 'give', 'reyting', 'offers', 'my-purchases'].forEach(t => {
+    const btn = document.querySelector(`.s-tab[onclick*="${t}"]`);
+    const content = document.getElementById(`${t}-tab`);
+    if (btn) btn.classList.toggle('active', t === tab);
+    if (content) content.classList.toggle('active', t === tab);
+  });
+  
+  if (tab === 'offers') {
+    renderStudentOffers();
+  } else if (tab === 'my-purchases') {
+    renderMyPurchases();
+  }
+}
+</script>
+
+
+<!-- ===== FAYLLAR RO'YXATI ===== -->
+<!-- Endi saytingizda 3 ta yangi fayl bor: -->
+<!--
+1. offers-system.js  - Barcha funksiyalar
+2. offers-styles.css - Dizayn
+3. cashier.html      - Yangilangan (linklar qo'shildi)
+-->
+
+<!-- ===== TEST QILISH ===== -->
+<!--
+1. Ustoz sifatida kiring
+2. "Mukofotlar" tabni oching
+3. "Yangi mukofot" tugmasini bosing
+4. Mukofot yarating (masalan: Samokat, 200 C)
+5. O'quvchi sifatida kiring
+6. "Mukofotlar" tabni oching
+7. Mukofotni sotib oling (agar yetarli coin bo'lsa)
+-->
