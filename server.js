@@ -87,6 +87,47 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Get all students (for external apps)
+app.get('/api/all-students', async (req, res) => {
+  try {
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ students: [], error: 'Database not configured' });
+    }
+    
+    const result = await pool.query(`
+      SELECT s.*, t.name as teacher_name 
+      FROM students s
+      LEFT JOIN teachers t ON s.teacher_id = t.id
+      ORDER BY s.created_at DESC
+    `);
+    res.json({ students: result.rows, success: true });
+  } catch (err) {
+    console.error('Get all students error:', err);
+    res.status(500).json({ students: [], error: err.message });
+  }
+});
+
+// Get all transactions (for external apps)
+app.get('/api/all-transactions', async (req, res) => {
+  try {
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ transactions: [], error: 'Database not configured' });
+    }
+    
+    const result = await pool.query(`
+      SELECT t.*, s.name as student_name 
+      FROM transactions t
+      LEFT JOIN students s ON t.student_id = s.id
+      ORDER BY t.created_at DESC
+      LIMIT 100
+    `);
+    res.json({ transactions: result.rows, success: true });
+  } catch (err) {
+    console.error('Get all transactions error:', err);
+    res.status(500).json({ transactions: [], error: err.message });
+  }
+});
+
 // Teacher login
 app.post('/api/teacher/login', async (req, res) => {
   try {
