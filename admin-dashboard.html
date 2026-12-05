@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cashier Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .info-block {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f2f5;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e4e7eb;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+        }
+
+        /* Main Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 30px;
+            height: 30px;
+            background: #f0f2f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-item.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-item.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-item.warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e4e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #667eea;
+            border-bottom: 2px solid #e4e7eb;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e4e7eb;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        /* Status Badge */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: #d3f9d8;
+            color: #2b8a3e;
+        }
+
+        .badge-warning {
+            background: #fff3bf;
+            color: #f08c00;
+        }
+
+        .badge-danger {
+            background: #ffe0e0;
+            color: #c92a2a;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #e4e7eb;
+            margin-bottom: 25px;
+        }
+
+        .tab-button {
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            color: #999;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            border-left: 4px solid #51cf66;
+        }
+
+        .alert-error {
+            background: #ffe0e0;
+            color: #c92a2a;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .alert-warning {
+            background: #fff3bf;
+            color: #f08c00;
+            border-left: 4px solid #ffd43b;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Loading */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header-info {
+                width: 100%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stat-card {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrapper {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-title">📊 Cashier Admin Dashboard</div>
+            <div class="header-info">
+                <div class="info-block">
+                    <span class="info-label">Total Students</span>
+                    <span class="info-value" id="totalStudents">0</span>
+                </div>
+                <div class="info-block">
+                    <span class="info-label">Total Coins</span>
+                    <span class="info-value" id="totalCoins">0</span>
+                </div>
+                <div class="info-block">
+                    <span class="info-label">Transactions</span>
+                    <span class="info-value" id="totalTransactions">0</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="refreshDashboard()">🔄 Refresh</button>
+                <button class="btn-primary" onclick="openAddStudentModal()">➕ Add Student</button>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alertContainer"></div>
+
+        <!-- Main Grid -->
+        <div class="dashboard-grid">
+            <!-- Statistics Card -->
+            <div class="card">
+                <div class="card-title">
+                    <div class="card-icon">📈</div>
+                    Statistics
+                </div>
+                <div class="stat-card">
+                    <div class="stat-item">
+                        <div class="stat-number" id="statStudents">0</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat-item secondary">
+                        <div class="stat-number" id="statCoins">0</div>
+                        <div class="stat-label">Coins Issued</div>
+                    </div>
+                    <div class="stat-item success">
+                        <div class="stat-number" id="statTransactions">0</div>
+                        <div class="stat-label">Transactions</div>
+                    </div>
+                    <div class="stat-item warning">
+                        <div class="stat-number" id="statAvgCoins">0</div>
+                        <div class="stat-label">Avg per Student</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card">
+                <div class="card-title">
+                    <div class="card-icon">⚡</div>
+                    Quick Actions
+                </div>
+                <div style="display: grid; gap: 10px;">
+                    <button class="btn-primary" onclick="openAddStudentModal()" style="width: 100%;">
+                        ➕ Add New Student
+                    </button>
+                    <button class="btn-success" onclick="openBulkAddCoinsModal()" style="width: 100%;">
+                        🪙 Add Coins to Student
+                    </button>
+                    <button class="btn-secondary" onclick="exportData()" style="width: 100%;">
+                        📥 Export Data
+                    </button>
+                    <button class="btn-secondary" onclick="generateReport()" style="width: 100%;">
+                        📋 Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="card">
+                <div class="card-title">
+                    <div class="card-icon">⚙️</div>
+                    System Info
+                </div>
+                <div style="font-size: 13px; color: #666; line-height: 1.8;">
+                    <div><strong>System Status:</strong> <span style="color: #51cf66;">🟢 Active</span></div>
+                    <div><strong>Database:</strong> PostgreSQL</div>
+                    <div><strong>API Version:</strong> 1.0.0</div>
+                    <div><strong>Last Updated:</strong> <span id="lastUpdate">-</span></div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn-secondary" onclick="clearCache()" style="width: 100%;">
+                            🗑️ Clear Cache
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('students')">👥 Students</button>
+                <button class="tab-button" onclick="switchTab('transactions')">💳 Transactions</button>
+                <button class="tab-button" onclick="switchTab('analytics')">📊 Analytics</button>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="students" class="tab-content active">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <input type="text" id="studentSearchInput" placeholder="Search students..." 
+                           style="width: 100%; padding: 12px; border: 2px solid #e4e7eb; border-radius: 8px; font-size: 14px;">
+                </div>
+                <div class="table-wrapper">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Total Coins</th>
+                                <th>Transactions</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-state-icon">📭</div>
+                                    <div class="empty-state-text">No students found. Add your first student!</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <input type="text" id="transactionSearchInput" placeholder="Search transactions..." 
+                           style="width: 100%; padding: 12px; border: 2px solid #e4e7eb; border-radius: 8px; font-size: 14px;">
+                </div>
+                <div class="table-wrapper">
+                    <table id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-state-icon">📭</div>
+                                    <div class="empty-state-text">No transactions yet.</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px;">
+                        <div style="opacity: 0.9; font-size: 12px; margin-bottom: 10px;">Total Coins Distributed</div>
+                        <div style="font-size: 32px; font-weight: 700;" id="analyticsTotalCoins">0</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 12px;">
+                        <div style="opacity: 0.9; font-size: 12px; margin-bottom: 10px;">Average Coins per Student</div>
+                        <div style="font-size: 32px; font-weight: 700;" id="analyticsAvgCoins">0</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 12px;">
+                        <div style="opacity: 0.9; font-size: 12px; margin-bottom: 10px;">Total Transactions</div>
+                        <div style="font-size: 32px; font-weight: 700;" id="analyticsTotalTransactions">0</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 20px; border-radius: 12px;">
+                        <div style="opacity: 0.9; font-size: 12px; margin-bottom: 10px;">Most Active Student</div>
+                        <div style="font-size: 32px; font-weight: 700;" id="analyticsMostActive">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>➕ Add New Student</span>
+                <button class="modal-close" onclick="closeAddStudentModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label for="studentName">Student Name *</label>
+                <input type="text" id="studentName" placeholder="Enter student name" required>
+            </div>
+            <div class="form-group">
+                <label for="studentEmail">Email (optional)</label>
+                <input type="email" id="studentEmail" placeholder="Enter email">
+            </div>
+            <div class="form-group">
+                <label for="initialCoins">Initial Coins</label>
+                <input type="number" id="initialCoins" placeholder="0" value="0" min="0">
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary" onclick="closeAddStudentModal()" style="flex: 1;">Cancel</button>
+                <button class="btn-primary" onclick="confirmAddStudent()" style="flex: 1;">Add Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Coins Modal -->
+    <div id="addCoinsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>🪙 Add Coins to Student</span>
+                <button class="modal-close" onclick="closeAddCoinsModal()">✕</button>
+            </div>
+            <div class="form-group">
+                <label for="coinStudentSelect">Select Student *</label>
+                <select id="coinStudentSelect" required>
+                    <option value="">Choose a student...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="coinAmount">Amount *</label>
+                <input type="number" id="coinAmount" placeholder="0" value="1" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="coinDescription">Reason (optional)</label>
+                <textarea id="coinDescription" placeholder="Why are you adding these coins?" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn-secondary" onclick="closeAddCoinsModal()" style="flex: 1;">Cancel</button>
+                <button class="btn-success" onclick="confirmAddCoins()" style="flex: 1;">Add Coins</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="db-api.js"></script>
+    <script>
+        // Global state
+        let allStudents = [];
+        let allTransactions = [];
+        let teacherId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('Dashboard loaded');
+            await loadDashboardData();
+            setupEventListeners();
+            updateLastUpdate();
+        });
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Get sample teacher ID (in production, this would come from authentication)
+                teacherId = localStorage.getItem('teacherId') || '1';
+
+                // Load students
+                const studentsRes = await DatabaseAPI.getStudents(teacherId);
+                allStudents = studentsRes.students || [];
+
+                // Load all transactions for all students
+                allTransactions = [];
+                for (const student of allStudents) {
+                    const transRes = await DatabaseAPI.getTransactions(student.id);
+                    allTransactions.push(...(transRes.transactions || []));
+                }
+
+                // Update UI
+                updateStatistics();
+                updateStudentsTable();
+                updateTransactionsTable();
+                updateAnalytics();
+                updateCoinStudentSelect();
+            } catch (err) {
+                showAlert('Error loading dashboard data', 'error');
+                console.error(err);
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalStudents = allStudents.length;
+            const totalCoins = allStudents.reduce((sum, s) => sum + (s.coins || 0), 0);
+            const totalTransactions = allTransactions.length;
+            const avgCoins = totalStudents > 0 ? Math.round(totalCoins / totalStudents) : 0;
+
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('totalCoins').textContent = totalCoins;
+            document.getElementById('totalTransactions').textContent = totalTransactions;
+
+            document.getElementById('statStudents').textContent = totalStudents;
+            document.getElementById('statCoins').textContent = totalCoins;
+            document.getElementById('statTransactions').textContent = totalTransactions;
+            document.getElementById('statAvgCoins').textContent = avgCoins;
+        }
+
+        // Update students table
+        function updateStudentsTable() {
+            const tbody = document.getElementById('studentsTableBody');
+            
+            if (allStudents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <div class="empty-state-text">No students found. Add your first student!</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = allStudents.map((student, idx) => {
+                const studentTrans = allTransactions.filter(t => t.student_id === student.id);
+                const joinDate = new Date(student.created_at).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${student.name}</strong></td>
+                        <td><span class="badge badge-success">${student.coins || 0} 🪙</span></td>
+                        <td>${studentTrans.length}</td>
+                        <td>${joinDate}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small btn-primary" onclick="editStudent(${student.id})">Edit</button>
+                                <button class="btn-small btn-success" onclick="addCoinsToStudent(${student.id})">+Coins</button>
+                                <button class="btn-small btn-secondary" onclick="viewStudentDetails(${student.id})">View</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update transactions table
+        function updateTransactionsTable() {
+            const tbody = document.getElementById('transactionsTableBody');
+            
+            if (allTransactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <div class="empty-state-text">No transactions yet.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = allTransactions.map((trans, idx) => {
+                const student = allStudents.find(s => s.id === trans.student_id);
+                const date = new Date(trans.created_at).toLocaleDateString();
+                const badge = trans.type === 'add' ? 
+                    `<span class="badge badge-success">+${trans.amount}</span>` :
+                    `<span class="badge badge-danger">${trans.amount}</span>`;
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${student?.name || 'Unknown'}</td>
+                        <td>${badge}</td>
+                        <td><strong>${trans.type}</strong></td>
+                        <td>${trans.description || '-'}</td>
+                        <td>${date}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update analytics
+        function updateAnalytics() {
+            const totalCoins = allStudents.reduce((sum, s) => sum + (s.coins || 0), 0);
+            const avgCoins = allStudents.length > 0 ? Math.round(totalCoins / allStudents.length) : 0;
+            
+            let mostActive = '-';
+            if (allTransactions.length > 0) {
+                const studentTrans = {};
+                allTransactions.forEach(t => {
+                    studentTrans[t.student_id] = (studentTrans[t.student_id] || 0) + 1;
+                });
+                const mostActiveId = Object.keys(studentTrans).reduce((a, b) => 
+                    studentTrans[a] > studentTrans[b] ? a : b);
+                const student = allStudents.find(s => s.id == mostActiveId);
+                mostActive = student?.name || '-';
+            }
+
+            document.getElementById('analyticsTotalCoins').textContent = totalCoins;
+            document.getElementById('analyticsAvgCoins').textContent = avgCoins;
+            document.getElementById('analyticsTotalTransactions').textContent = allTransactions.length;
+            document.getElementById('analyticsMostActive').textContent = mostActive;
+        }
+
+        // Update coin student select
+        function updateCoinStudentSelect() {
+            const select = document.getElementById('coinStudentSelect');
+            select.innerHTML = '<option value="">Choose a student...</option>' +
+                allStudents.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        // Modal functions
+        function openAddStudentModal() {
+            document.getElementById('addStudentModal').classList.add('active');
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').classList.remove('active');
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('initialCoins').value = '0';
+        }
+
+        function openBulkAddCoinsModal() {
+            if (allStudents.length === 0) {
+                showAlert('Please add a student first', 'warning');
+                return;
+            }
+            document.getElementById('addCoinsModal').classList.add('active');
+        }
+
+        function closeAddCoinsModal() {
+            document.getElementById('addCoinsModal').classList.remove('active');
+            document.getElementById('coinStudentSelect').value = '';
+            document.getElementById('coinAmount').value = '1';
+            document.getElementById('coinDescription').value = '';
+        }
+
+        // Add student
+        async function confirmAddStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const initialCoins = parseInt(document.getElementById('initialCoins').value) || 0;
+
+            if (!name) {
+                showAlert('Please enter a student name', 'warning');
+                return;
+            }
+
+            try {
+                const res = await DatabaseAPI.addStudent(teacherId, name);
+                if (res.success) {
+                    // Add initial coins if specified
+                    if (initialCoins > 0) {
+                        await DatabaseAPI.addCoin(res.student.id, initialCoins, 'Initial coins');
+                    }
+                    showAlert(`Student "${name}" added successfully!`, 'success');
+                    closeAddStudentModal();
+                    await loadDashboardData();
+                } else {
+                    showAlert(res.error || 'Failed to add student', 'error');
+                }
+            } catch (err) {
+                showAlert('Error adding student: ' + err.message, 'error');
+            }
+        }
+
+        // Add coins to student
+        async function confirmAddCoins() {
+            const studentId = document.getElementById('coinStudentSelect').value;
+            const amount = parseInt(document.getElementById('coinAmount').value);
+            const description = document.getElementById('coinDescription').value.trim();
+
+            if (!studentId) {
+                showAlert('Please select a student', 'warning');
+                return;
+            }
+
+            if (amount <= 0) {
+                showAlert('Please enter a valid amount', 'warning');
+                return;
+            }
+
+            try {
+                const res = await DatabaseAPI.addCoin(studentId, amount, description || 'Manual addition');
+                if (res.success) {
+                    showAlert(`${amount} coins added successfully!`, 'success');
+                    closeAddCoinsModal();
+                    await loadDashboardData();
+                } else {
+                    showAlert(res.error || 'Failed to add coins', 'error');
+                }
+            } catch (err) {
+                showAlert('Error adding coins: ' + err.message, 'error');
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Alert system
+        function showAlert(message, type = 'info') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Utilities
+        function refreshDashboard() {
+            showAlert('Refreshing dashboard...', 'info');
+            loadDashboardData();
+        }
+
+        function updateLastUpdate() {
+            const now = new Date().toLocaleTimeString();
+            document.getElementById('lastUpdate').textContent = now;
+        }
+
+        function clearCache() {
+            if (confirm('Clear all cached data?')) {
+                localStorage.clear();
+                showAlert('Cache cleared', 'success');
+                loadDashboardData();
+            }
+        }
+
+        function exportData() {
+            const data = {
+                students: allStudents,
+                transactions: allTransactions,
+                exportDate: new Date().toISOString()
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cashier-export-${Date.now()}.json`;
+            a.click();
+            showAlert('Data exported successfully!', 'success');
+        }
+
+        function generateReport() {
+            let report = 'CASHIER ADMIN REPORT\n';
+            report += '='.repeat(50) + '\n\n';
+            report += `Generated: ${new Date().toLocaleString()}\n\n`;
+            report += `Total Students: ${allStudents.length}\n`;
+            report += `Total Coins: ${allStudents.reduce((sum, s) => sum + (s.coins || 0), 0)}\n`;
+            report += `Total Transactions: ${allTransactions.length}\n\n`;
+            
+            report += 'STUDENTS:\n';
+            report += '-'.repeat(50) + '\n';
+            allStudents.forEach((s, i) => {
+                report += `${i + 1}. ${s.name} - ${s.coins || 0} coins\n`;
+            });
+
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cashier-report-${Date.now()}.txt`;
+            a.click();
+            showAlert('Report generated successfully!', 'success');
+        }
+
+        function editStudent(studentId) {
+            showAlert('Edit feature coming soon!', 'info');
+        }
+
+        function addCoinsToStudent(studentId) {
+            const student = allStudents.find(s => s.id === studentId);
+            if (student) {
+                document.getElementById('coinStudentSelect').value = studentId;
+                openBulkAddCoinsModal();
+            }
+        }
+
+        function viewStudentDetails(studentId) {
+            showAlert('Student details view coming soon!', 'info');
+        }
+
+        // Setup search listeners
+        function setupEventListeners() {
+            document.getElementById('studentSearchInput').addEventListener('keyup', (e) => {
+                const search = e.target.value.toLowerCase();
+                const filtered = allStudents.filter(s => s.name.toLowerCase().includes(search));
+                const tbody = document.getElementById('studentsTableBody');
+                
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="empty-state-icon">🔍</div>
+                                <div class="empty-state-text">No students found matching "${search}"</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map((student, idx) => {
+                    const studentTrans = allTransactions.filter(t => t.student_id === student.id);
+                    const joinDate = new Date(student.created_at).toLocaleDateString();
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${student.name}</strong></td>
+                            <td><span class="badge badge-success">${student.coins || 0} 🪙</span></td>
+                            <td>${studentTrans.length}</td>
+                            <td>${joinDate}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-small btn-primary" onclick="editStudent(${student.id})">Edit</button>
+                                    <button class="btn-small btn-success" onclick="addCoinsToStudent(${student.id})">+Coins</button>
+                                    <button class="btn-small btn-secondary" onclick="viewStudentDetails(${student.id})">View</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            });
+
+            document.getElementById('transactionSearchInput').addEventListener('keyup', (e) => {
+                const search = e.target.value.toLowerCase();
+                const filtered = allTransactions.filter(t => {
+                    const student = allStudents.find(s => s.id === t.student_id);
+                    return student?.name.toLowerCase().includes(search) || 
+                           t.description?.toLowerCase().includes(search);
+                });
+                const tbody = document.getElementById('transactionsTableBody');
+                
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="empty-state-icon">🔍</div>
+                                <div class="empty-state-text">No transactions found matching "${search}"</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map((trans, idx) => {
+                    const student = allStudents.find(s => s.id === trans.student_id);
+                    const date = new Date(trans.created_at).toLocaleDateString();
+                    const badge = trans.type === 'add' ? 
+                        `<span class="badge badge-success">+${trans.amount}</span>` :
+                        `<span class="badge badge-danger">${trans.amount}</span>`;
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${student?.name || 'Unknown'}</td>
+                            <td>${badge}</td>
+                            <td><strong>${trans.type}</strong></td>
+                            <td>${trans.description || '-'}</td>
+                            <td>${date}</td>
+                        </tr>
+                    `;
+                }).join('');
+            });
+        }
+
+        // Close modals on outside click
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'addStudentModal') closeAddStudentModal();
+            if (e.target.id === 'addCoinsModal') closeAddCoinsModal();
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            updateLastUpdate();
+        }, 30000);
+    </script>
+</body>
+</html>
