@@ -5,7 +5,7 @@ const { Pool } = require('pg');
 require('dotenv').config(); // Load .env file
 const app = express();
 
-const PORT = process.env.PORT || 3000;
+const PORT = parseInt(process.env.PORT || '3000', 10);
 
 // PostgreSQL connection
 const pool = new Pool({
@@ -217,6 +217,20 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'cashier.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
+  console.log(`✅ Ready to accept connections`);
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('🛑 SIGTERM received, closing gracefully...');
+  pool.end();
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  console.log('🛑 SIGINT received, closing gracefully...');
+  pool.end();
+  process.exit(0);
 });

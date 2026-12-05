@@ -779,6 +779,10 @@
                 const studentsRes = await DatabaseAPI.getStudents(teacherId);
                 allStudents = studentsRes.students || [];
 
+                if (studentsRes.error) {
+                    showAlert('Warning: ' + studentsRes.error, 'warning');
+                }
+
                 // Load all transactions for all students
                 allTransactions = [];
                 for (const student of allStudents) {
