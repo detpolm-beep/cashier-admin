@@ -531,6 +531,7 @@
             <div class="header-actions">
                 <button class="btn-secondary" onclick="refreshDashboard()">🔄 Refresh</button>
                 <button class="btn-primary" onclick="openAddStudentModal()">➕ Add Student</button>
+                <button class="btn-secondary" onclick="logout()">🚪 Logout</button>
             </div>
         </div>
 
@@ -764,10 +765,80 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', async () => {
             console.log('Dashboard loaded');
+            
+            // Check authentication
+            const isAuthenticated = checkAuth();
+            if (!isAuthenticated) {
+                showLoginModal();
+                return;
+            }
+            
             await loadDashboardData();
             setupEventListeners();
             updateLastUpdate();
         });
+        
+        // Check authentication
+        function checkAuth() {
+            const teacherId = localStorage.getItem('teacherId');
+            const token = localStorage.getItem('authToken');
+            return teacherId && token;
+        }
+        
+        // Show login modal
+        function showLoginModal() {
+            const html = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;">
+                    <div style="background: white; padding: 40px; border-radius: 15px; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                        <h2 style="margin-bottom: 25px; color: #333; text-align: center;">Admin Login</h2>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Email</label>
+                            <input type="email" id="loginEmail" placeholder="admin@example.com" style="width: 100%; padding: 12px; border: 2px solid #e4e7eb; border-radius: 8px; font-size: 14px;">
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Password</label>
+                            <input type="password" id="loginPassword" placeholder="Password" style="width: 100%; padding: 12px; border: 2px solid #e4e7eb; border-radius: 8px; font-size: 14px;">
+                        </div>
+                        <button onclick="performLogin()" style="width: 100%; padding: 12px; background: #667eea; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">Login</button>
+                        <div style="text-align: center; margin-top: 15px; font-size: 12px; color: #999;">
+                            <p>Test: teacher@cashier.app / password123</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        
+        // Perform login
+        async function performLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+            
+            try {
+                const res = await DatabaseAPI.teacherLogin(email, password);
+                if (res.success) {
+                    localStorage.setItem('teacherId', res.teacher.id);
+                    localStorage.setItem('authToken', 'token_' + res.teacher.id);
+                    location.reload();
+                } else {
+                    alert(res.error || 'Login failed');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+        
+        // Logout
+        function logout() {
+            localStorage.removeItem('teacherId');
+            localStorage.removeItem('authToken');
+            location.reload();
+        }
 
         // Load dashboard data
         async function loadDashboardData() {
