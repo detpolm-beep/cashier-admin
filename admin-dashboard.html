@@ -1109,8 +1109,33 @@
             showAlert('Student details view coming soon!', 'info');
         }
 
-        // Setup search listeners
-        function setupEventListeners() {
+        // Setup WebSocket for real-time updates
+        function setupWebSocketUpdates() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/api/updates`;
+            
+            try {
+                const ws = new WebSocket(wsUrl);
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'student_added' || data.type === 'transaction_added') {
+                        console.log('📡 Real-time update received:', data);
+                        loadDashboardData();
+                        showAlert('📡 Data updated!', 'info');
+                    }
+                };
+                
+                ws.onerror = () => {
+                    console.warn('⚠️ WebSocket error - falling back to polling');
+                };
+            } catch (err) {
+                console.warn('⚠️ WebSocket not available - using polling');
+            }
+        }
+        
+        // Initialize WebSocket
+        setupWebSocketUpdates();
             document.getElementById('studentSearchInput').addEventListener('keyup', (e) => {
                 const search = e.target.value.toLowerCase();
                 const filtered = allStudents.filter(s => s.name.toLowerCase().includes(search));
@@ -1197,10 +1222,11 @@
             if (e.target.id === 'addCoinsModal') closeAddCoinsModal();
         });
 
-        // Auto-refresh every 30 seconds
+        // Auto-refresh every 5 seconds for real-time updates
         setInterval(() => {
             updateLastUpdate();
-        }, 30000);
+            loadDashboardData(); // Refresh data every 5 seconds
+        }, 5000);
     </script>
 </body>
 </html>

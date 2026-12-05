@@ -209,12 +209,17 @@ app.get('/api/transactions/:student_id', async (req, res) => {
 
 // Main route
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'cashier.html'));
+  res.sendFile(path.join(__dirname, 'cashier-app.html'));
+});
+
+// Admin dashboard route
+app.get('/admin-dashboard.html', (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin-dashboard.html'));
 });
 
 // Catch all routes
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'cashier.html'));
+  res.sendFile(path.join(__dirname, 'cashier-app.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {
