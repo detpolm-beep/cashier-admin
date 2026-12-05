@@ -10,11 +10,21 @@ const PORT = process.env.PORT || 3000;
 // PostgreSQL connection
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
+});
+
+// Connection error handler
+pool.on('error', (err) => {
+  console.error('❌ Database pool error:', err);
 });
 
 // Initialize database tables
 async function initDB() {
+  if (!process.env.DATABASE_URL) {
+    console.warn('⚠️ DATABASE_URL not set - skipping DB initialization');
+    return;
+  }
+  
   try {
     console.log('🔄 Initializing database...');
     
@@ -51,7 +61,7 @@ async function initDB() {
     
     console.log('✅ Database initialized');
   } catch (err) {
-    console.error('❌ Database init error:', err);
+    console.error('❌ Database init error:', err.message);
   }
 }
 
@@ -63,24 +73,39 @@ app.use(express.static(__dirname));
 
 // API Routes
 
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    status: 'ok',
+    timestamp: new Date().toISOString(),
+    database: process.env.DATABASE_URL ? 'configured' : 'not configured'
+  });
+});
+
 // Teacher login
 app.post('/api/teacher/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Database not configured', success: false });
+    }
+    
     const result = await pool.query('SELECT * FROM teachers WHERE email = $1', [email]);
     
     if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Invalid credentials', success: false });
     }
     
     // Simple password check (in production use bcrypt)
     if (result.rows[0].password_hash !== password) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Invalid credentials', success: false });
     }
     
     res.json({ success: true, teacher: result.rows[0] });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Login error:', err);
+    res.status(500).json({ error: err.message, success: false });
   }
 });
 
@@ -88,13 +113,19 @@ app.post('/api/teacher/login', async (req, res) => {
 app.post('/api/teacher/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Database not configured', success: false });
+    }
+    
     const result = await pool.query(
       'INSERT INTO teachers (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email',
       [name, email, password]
     );
     res.json({ success: true, teacher: result.rows[0] });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Register error:', err);
+    res.status(500).json({ error: err.message, success: false });
   }
 });
 
@@ -102,13 +133,19 @@ app.post('/api/teacher/register', async (req, res) => {
 app.post('/api/students', async (req, res) => {
   try {
     const { teacher_id, name } = req.body;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Database not configured', success: false });
+    }
+    
     const result = await pool.query(
       'INSERT INTO students (teacher_id, name) VALUES ($1, $2) RETURNING *',
       [teacher_id, name]
     );
     res.json({ success: true, student: result.rows[0] });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Add student error:', err);
+    res.status(500).json({ error: err.message, success: false });
   }
 });
 
@@ -116,10 +153,16 @@ app.post('/api/students', async (req, res) => {
 app.get('/api/students/:teacher_id', async (req, res) => {
   try {
     const { teacher_id } = req.params;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ students: [], error: 'Database not configured' });
+    }
+    
     const result = await pool.query('SELECT * FROM students WHERE teacher_id = $1', [teacher_id]);
-    res.json({ students: result.rows });
+    res.json({ students: result.rows, success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Get students error:', err);
+    res.status(500).json({ students: [], error: err.message });
   }
 });
 
@@ -127,6 +170,11 @@ app.get('/api/students/:teacher_id', async (req, res) => {
 app.post('/api/transactions', async (req, res) => {
   try {
     const { student_id, amount, type, description } = req.body;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Database not configured', success: false });
+    }
+    
     const result = await pool.query(
       'INSERT INTO transactions (student_id, amount, type, description) VALUES ($1, $2, $3, $4) RETURNING *',
       [student_id, amount, type, description]
@@ -137,7 +185,8 @@ app.post('/api/transactions', async (req, res) => {
     
     res.json({ success: true, transaction: result.rows[0] });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Add transaction error:', err);
+    res.status(500).json({ error: err.message, success: false });
   }
 });
 
@@ -145,10 +194,16 @@ app.post('/api/transactions', async (req, res) => {
 app.get('/api/transactions/:student_id', async (req, res) => {
   try {
     const { student_id } = req.params;
+    
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ transactions: [], error: 'Database not configured' });
+    }
+    
     const result = await pool.query('SELECT * FROM transactions WHERE student_id = $1 ORDER BY created_at DESC', [student_id]);
-    res.json({ transactions: result.rows });
+    res.json({ transactions: result.rows, success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Get transactions error:', err);
+    res.status(500).json({ transactions: [], error: err.message });
   }
 });
 
