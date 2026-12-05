@@ -27,6 +27,7 @@ async function initDB() {
   
   try {
     console.log('🔄 Initializing database...');
+    console.log('📡 Database URL:', process.env.DATABASE_URL ? 'Set' : 'Not set');
     
     await pool.query(`
       CREATE TABLE IF NOT EXISTS teachers (
@@ -37,6 +38,7 @@ async function initDB() {
         created_at TIMESTAMP DEFAULT NOW()
       )
     `);
+    console.log('✅ Teachers table created');
     
     await pool.query(`
       CREATE TABLE IF NOT EXISTS students (
@@ -47,6 +49,7 @@ async function initDB() {
         created_at TIMESTAMP DEFAULT NOW()
       )
     `);
+    console.log('✅ Students table created');
     
     await pool.query(`
       CREATE TABLE IF NOT EXISTS transactions (
@@ -58,10 +61,12 @@ async function initDB() {
         created_at TIMESTAMP DEFAULT NOW()
       )
     `);
+    console.log('✅ Transactions table created');
     
-    console.log('✅ Database initialized');
+    console.log('✅ Database initialized successfully');
   } catch (err) {
     console.error('❌ Database init error:', err.message);
+    console.error('Stack:', err.stack);
   }
 }
 
@@ -223,8 +228,13 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Server running on http://0.0.0.0:${PORT}`);
+  console.log(`\n========================================`);
+  console.log(`🚀 Server started successfully!`);
+  console.log(`📡 Listening on 0.0.0.0:${PORT}`);
+  console.log(`🌐 URL: http://0.0.0.0:${PORT}`);
+  console.log(`📊 Admin: http://0.0.0.0:${PORT}/admin-dashboard.html`);
   console.log(`✅ Ready to accept connections`);
+  console.log(`========================================\n`);
 });
 
 // Graceful shutdown
@@ -238,4 +248,14 @@ process.on('SIGINT', () => {
   console.log('🛑 SIGINT received, closing gracefully...');
   pool.end();
   process.exit(0);
+});
+
+// Error handlers
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('❌ Uncaught Exception:', error);
+  process.exit(1);
 });
